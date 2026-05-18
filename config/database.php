@@ -4,6 +4,4 @@ return [
     'name' => 'expense_tracker',
     'user' => 'root',
     'pass' => '',  // empty on XAMPP default
-]
-
-?>
+];

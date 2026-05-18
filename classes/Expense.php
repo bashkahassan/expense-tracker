@@ -33,6 +33,33 @@ class Expense {
         return $stmt->fetch();
     }
 
+    public static function updateForUser($id, $userId, $data) {
+        $pdo = Database::getConnection();
+        $sql = 'UPDATE expenses
+                SET category_id = ?, title = ?, amount = ?, spent_on = ?, notes = ?
+                WHERE id = ? AND user_id = ?';
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([
+            $data['category_id'],
+            $data['title'],
+            $data['amount'],
+            $data['spent_on'],
+            $data['notes'] ?? null,
+            $id,
+            $userId,
+        ]);
+        return $stmt->rowCount() > 0;
+    }
+
+    public static function deleteForUser($id, $userId) {
+        $pdo = Database::getConnection();
+        $stmt = $pdo->prepare(
+            'DELETE FROM expenses WHERE id = ? AND user_id = ?'
+        );
+        $stmt->execute([$id, $userId]);
+        return $stmt->rowCount() > 0;
+    }
+
     public static function create($userId, $data) {
         $pdo = Database::getConnection();
         $sql = 'INSERT INTO expenses
@@ -49,6 +76,7 @@ class Expense {
         ]);
         return $pdo->lastInsertId();
     }
+    // total liftime expenditure 
     public static function totalForUser($userId) {
         $pdo = Database::getConnection();
         $stmt = $pdo->prepare(
