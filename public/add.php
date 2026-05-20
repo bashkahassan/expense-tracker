@@ -13,7 +13,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $amount = (float) ($_POST['amount'] ?? 0);
     $categoryId = (int) ($_POST['category_id'] ?? 0);
     $spentOn = $_POST['spent_on'] ?? '';
-    if ($title && $amount > 0 && $categoryId && $spentOn) {
+
+    $today = date('Y-m-d');
+    //validations
+    $errors = [];
+    if (strlen($title) < 2) $errors[] = 'Title too short.';
+    if ($amount <= 0)       $errors[] = 'Amount must be positive.';
+    if (!$categoryId)       $errors[] = 'Pick a category.';
+    if (!$spentOn)          $errors[] = 'Date required.';
+    if ($spentOn > $today)  $errors[] = 'Date cannot be in the future.';
+   
+
+    if (empty($errors)) {
         Expense::create(Auth::id(), [
             'category_id' => $categoryId,
             'title' => $title,
@@ -24,7 +35,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Location: index.php');
         exit;
     }
-    $error = 'Please fill all required fields with valid values.';
+    $error = implode(' ', $errors);
+    // $error = 'Please fill all required fields with valid values.';
 }
 $categories = Category::all();
 ?>
@@ -58,6 +70,8 @@ $categories = Category::all();
         <textarea name='notes' placeholder='Notes (optional)'></textarea>
         <button type='submit'>Save expense</button>
     </form>
+
+    <script src="assets/app.js" defer></script>
 </body>
 
 </html>

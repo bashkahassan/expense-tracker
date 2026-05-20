@@ -41,6 +41,18 @@ h1 {
     font-size: 1.1rem;
 }
 
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    margin: 1rem 0;
+}
+
+tr.expense-row[hidden] {
+    display: none;
+}
+
 table {
     width: 100%;
     border-collapse: collapse;

@@ -2,6 +2,7 @@
 session_start();
 require_once __DIR__ . '/../classes/Auth.php';
 require_once __DIR__ . '/../classes/Expense.php';
+require_once __DIR__ . '/../classes/Category.php';
 Auth::require();
 $expenses = Expense::forUser(Auth::id());
 $total = Expense::totalForUser(Auth::id());
@@ -21,6 +22,21 @@ $total = Expense::totalForUser(Auth::id());
     <h1>My expenses</h1>
     <p class='total'>Total spent: <strong>KES <?= number_format($total, 2) ?></strong></p>
 
+    <!-- Filters above the table -->
+    <div class='filters'>
+        <select id='filter-category'>
+            <option value=''>All categories</option>
+            <?php foreach (Category::all() as $c): ?>
+                <option value='<?= htmlspecialchars($c['name']) ?>'>
+                    <?= htmlspecialchars($c['name']) ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+        <input id='filter-from' type='date' title='From (optional)'>
+        <input id='filter-to' type='date' title='To (optional)'>
+        <span>Showing: <strong id='live-total'>KES 0.00</strong></span>
+    </div>
+
     <table>
         <thead>
             <tr>
@@ -33,7 +49,11 @@ $total = Expense::totalForUser(Auth::id());
         </thead>
         <tbody>
             <?php foreach ($expenses as $e): ?>
-                <tr>
+                <tr  class='expense-row'
+                data-category='<?= htmlspecialchars($e['category_name']) ?>'
+                data-spent-on='<?= $e['spent_on'] ?>'
+                data-amount='<?= $e['amount'] ?>'
+                >
                     <td><?= $e['spent_on'] ?></td>
                     <td><?= htmlspecialchars($e['title']) ?></td>
                     <td><?= htmlspecialchars($e['category_name']) ?></td>
